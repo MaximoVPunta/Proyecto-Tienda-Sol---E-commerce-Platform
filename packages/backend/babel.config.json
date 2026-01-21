@@ -1,0 +1,13 @@
+{
+  "presets": ["@babel/preset-env"]
+}
+/*
+# Ejecutar todos los tests una vez
+npm test
+
+# Ejecutar tests en modo watch (se re-ejecutan al cambiar archivos)
+npm run test:watch
+
+# Ejecutar tests con coverage
+npm test -- --coverage
+*/

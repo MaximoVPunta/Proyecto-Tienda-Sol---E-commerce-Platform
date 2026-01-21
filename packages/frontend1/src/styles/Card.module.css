@@ -1,0 +1,45 @@
+/* Card CSS Module */
+.cardComponent {
+  background: white;
+  border-radius: 12px;
+  padding: 1.5rem;
+  transition: all 0.3s ease;
+}
+
+.cardDefault {
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+}
+
+.cardElevated {
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.15);
+}
+
+.cardOutlined {
+  border: 2px solid #e0e0e0;
+  box-shadow: none;
+}
+
+.cardHoverable:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.15);
+}
+
+.cardClickable {
+  cursor: pointer;
+}
+
+.cardClickable:focus-visible {
+  outline: 2px solid #ff8a00;
+  outline-offset: 2px;
+}
+
+/* Dark mode */
+@media (prefers-color-scheme: dark) {
+  .cardComponent {
+    background: #1a1a1a;
+  }
+
+  .cardOutlined {
+    border-color: #333;
+  }
+}

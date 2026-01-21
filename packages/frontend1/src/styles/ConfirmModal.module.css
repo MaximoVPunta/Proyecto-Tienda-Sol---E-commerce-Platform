@@ -1,0 +1,48 @@
+/* ConfirmModal CSS Module */
+.confirmModalContent {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 1rem;
+  padding: 1rem 0;
+}
+
+.confirmModalIcon {
+  font-size: 3rem;
+  margin-bottom: 0.5rem;
+}
+
+.confirmModalMessage {
+  font-size: 1rem;
+  line-height: 1.6;
+  color: #333;
+  margin: 0;
+}
+
+.confirmModalActions {
+  display: flex;
+  gap: 0.75rem;
+  width: 100%;
+  justify-content: flex-end;
+}
+
+/* Variantes */
+.confirmModalDanger .confirmModalIcon {
+  color: #dc3545;
+}
+
+.confirmModalWarning .confirmModalIcon {
+  color: #f39c12;
+}
+
+.confirmModalInfo .confirmModalIcon {
+  color: #3498db;
+}
+
+/* Dark mode */
+@media (prefers-color-scheme: dark) {
+  .confirmModalMessage {
+    color: #f5f5f5;
+  }
+}

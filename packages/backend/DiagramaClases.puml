@@ -1,0 +1,126 @@
+@startuml
+class Usuario {
+  - id: BigInt
+  - nombre: String
+  - email: String
+  - telefono: String
+  - tipo: TipoUsuario
+  - fechaAlta: Date
+}
+
+enum TipoUsuario {
+  COMPRADOR
+  VENDEDOR
+  ADMIN
+}
+
+class Categoria {
+  - nombre: String
+  - descripcion: String
+}
+
+class Producto {
+  - id: BigInt
+  - vendedor: Usuario
+  - titulo: String
+  - descripcion: String
+  - categorias: Categoria[]
+  - precio: Double
+  - moneda: Moneda
+  - stock: Integer
+  - fotos: String[]
+  - activo: Boolean
+  - cantidadVendida: Integer
+  + estaDisponible(cantidad: Integer): boolean
+  + reducirStock(cantidad: Integer): void
+  + aumentarStock(cantidad: Integer): void
+  + aumentarCantidadVendidas(cantidad: Integer): void
+}
+
+enum Moneda {
+  ARS
+  USD
+  REAL
+}
+
+class DireccionEntrega {
+  - calle: String
+  - altura: String
+  - piso: String
+  - departamento: String
+  - codigoPostal: String
+  - ciudad: String
+  - provincia: String
+  - pais: String
+  - latitud: Double
+  - longitud: Double
+}
+
+class ItemPedido {
+  - producto: Producto
+  - cantidad: Integer
+  - precioUnitario: Double
+  + subtotal(): Double
+  + stockSuficiente(): boolean
+  + obtenerVendedor(): Usuario
+  + vender(): void
+}
+
+enum EstadoPedido {
+  PENDIENTE
+  CONFIRMADO
+  EN_PREPARACION
+  ENVIADO
+  ENTREGADO
+  CANCELADO
+}
+
+class CambioEstadoPedido {
+  - fecha: Date
+  - estado: EstadoPedido
+  - pedido: Pedido
+  - usuario: Usuario
+  - motivo: String
+}
+
+class Pedido {
+  - id: BigInt
+  - comprador: Usuario
+  - items: ItemPedido[]
+  - total: Double
+  - moneda: Moneda
+  - direccionEntrega: DireccionEntrega
+  - estado: EstadoPedido
+  - fechaCreacion: Date
+  - historialEstados: CambioEstadoPedido[]
+  + calcularTotal(): Double
+  + actualizarEstado(nuevoEstado: EstadoPedido, usuario: Usuario, motivo: String): void
+  + validarStock(): boolean
+  + getVendedor(): Usuario
+  + getDescripcionProductos(): String
+  + getDireccionCompleta(): String
+  + venderProductos(): void
+}
+
+class Notificacion {
+  - id: BigInt
+  - usuarioDestino: Usuario
+  - mensaje: String
+  - fechaAlta: Date
+  - leida: Boolean
+  - fechaLeida: Date
+  + marcarComoLeida(fechaLeida: Date): void
+}
+
+Pedido --> "*" ItemPedido
+Pedido --> "*" CambioEstadoPedido
+Pedido --> "1" DireccionEntrega
+ItemPedido --> "1" Producto
+Producto --> "*" Categoria
+Producto --> "1" Usuario : vendedor
+CambioEstadoPedido --> "1" Usuario
+Notificacion --> "1" Usuario : usuarioDestino
+Pedido ..> EstadoPedido
+Producto ..> Moneda
+Usuario ..> TipoUsuario
+@enduml

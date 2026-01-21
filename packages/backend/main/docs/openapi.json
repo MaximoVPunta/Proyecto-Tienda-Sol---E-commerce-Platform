@@ -1,0 +1,1838 @@
+{
+  "openapi": "3.0.3",
+  "info": {
+    "title": "Tienda Sol - API",
+    "version": "2.0.0",
+    "description": "API REST para la plataforma de e-commerce 'Tienda Sol'. Soporta gestión de usuarios, productos, pedidos y notificaciones con filtros avanzados y ordenamiento múltiple."
+  },
+  "servers": [
+    {
+      "url": "http://localhost:3000",
+      "description": "Servidor local"
+    }
+  ],
+  "paths": {
+    "/health-check": {
+      "get": {
+        "summary": "Health check",
+        "tags": ["Sistema"],
+        "responses": {
+          "200": {
+            "description": "Sistema funcionando correctamente",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "type": "string",
+                  "example": "200 ok"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/auth/register": {
+      "post": {
+        "summary": "Registrar un nuevo usuario",
+        "tags": ["Autenticación"],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "nombre": {
+                    "type": "string",
+                    "example": "Juan Pérez"
+                  },
+                  "email": {
+                    "type": "string",
+                    "format": "email",
+                    "example": "juan@example.com"
+                  },
+                  "password": {
+                    "type": "string",
+                    "format": "password",
+                    "example": "password123"
+                  },
+                  "telefono": {
+                    "type": "string",
+                    "example": "+54 11 1234-5678"
+                  },
+                  "tipo": {
+                    "type": "string",
+                    "enum": ["VENDEDOR", "COMPRADOR"],
+                    "example": "COMPRADOR"
+                  }
+                },
+                "required": ["nombre", "email", "password", "tipo"]
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Usuario registrado exitosamente",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "token": {
+                      "type": "string",
+                      "example": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9..."
+                    },
+                    "user": {
+                      "$ref": "#/components/schemas/Usuario"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          }
+        }
+      }
+    },
+    "/auth/login": {
+      "post": {
+        "summary": "Iniciar sesión",
+        "tags": ["Autenticación"],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "email": {
+                    "type": "string",
+                    "format": "email",
+                    "example": "juan@example.com"
+                  },
+                  "password": {
+                    "type": "string",
+                    "format": "password",
+                    "example": "password123"
+                  }
+                },
+                "required": ["email", "password"]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Login exitoso",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "token": {
+                      "type": "string",
+                      "example": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9..."
+                    },
+                    "user": {
+                      "$ref": "#/components/schemas/Usuario"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Credenciales inválidas"
+          }
+        }
+      }
+    },
+    "/metodos-pago": {
+      "post": {
+        "summary": "Agregar un nuevo método de pago encriptado",
+        "tags": ["Métodos de Pago"],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/MetodoPagoInput"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Método de pago agregado correctamente (datos encriptados)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": {
+                      "type": "boolean",
+                      "example": true
+                    },
+                    "mensaje": {
+                      "type": "string",
+                      "example": "Método de pago agregado correctamente"
+                    },
+                    "data": {
+                      "$ref": "#/components/schemas/MetodoPago"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Datos inválidos o tarjeta ya registrada"
+          },
+          "401": {
+            "description": "No autenticado"
+          }
+        }
+      },
+      "get": {
+        "summary": "Listar todos los métodos de pago del usuario",
+        "tags": ["Métodos de Pago"],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Lista de métodos de pago (solo información segura)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": {
+                      "type": "boolean",
+                      "example": true
+                    },
+                    "data": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/MetodoPago"
+                      }
+                    },
+                    "total": {
+                      "type": "integer",
+                      "example": 2
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "No autenticado"
+          }
+        }
+      }
+    },
+    "/metodos-pago/predeterminado": {
+      "get": {
+        "summary": "Obtener el método de pago predeterminado",
+        "tags": ["Métodos de Pago"],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Método de pago predeterminado",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": {
+                      "type": "boolean",
+                      "example": true
+                    },
+                    "data": {
+                      "$ref": "#/components/schemas/MetodoPago"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No hay método de pago predeterminado"
+          },
+          "401": {
+            "description": "No autenticado"
+          }
+        }
+      }
+    },
+    "/metodos-pago/estadisticas": {
+      "get": {
+        "summary": "Obtener estadísticas de métodos de pago",
+        "tags": ["Métodos de Pago"],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Estadísticas de métodos de pago",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": {
+                      "type": "boolean",
+                      "example": true
+                    },
+                    "data": {
+                      "type": "object",
+                      "properties": {
+                        "total": {
+                          "type": "integer",
+                          "example": 3
+                        },
+                        "activas": {
+                          "type": "integer",
+                          "example": 2
+                        },
+                        "vencidas": {
+                          "type": "integer",
+                          "example": 1
+                        },
+                        "porTipo": {
+                          "type": "object",
+                          "example": {
+                            "CREDITO": 2,
+                            "DEBITO": 1
+                          }
+                        },
+                        "porMarca": {
+                          "type": "object",
+                          "example": {
+                            "Visa": 2,
+                            "Mastercard": 1
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "No autenticado"
+          }
+        }
+      }
+    },
+    "/metodos-pago/limpiar-vencidos": {
+      "delete": {
+        "summary": "Eliminar métodos de pago vencidos",
+        "tags": ["Métodos de Pago"],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Tarjetas vencidas eliminadas",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": {
+                      "type": "boolean",
+                      "example": true
+                    },
+                    "mensaje": {
+                      "type": "string",
+                      "example": "2 método(s) de pago vencido(s) eliminado(s)"
+                    },
+                    "eliminados": {
+                      "type": "integer",
+                      "example": 2
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "No autenticado"
+          }
+        }
+      }
+    },
+    "/metodos-pago/{id}": {
+      "get": {
+        "summary": "Obtener un método de pago específico",
+        "tags": ["Métodos de Pago"],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/IdPath"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Método de pago encontrado",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": {
+                      "type": "boolean",
+                      "example": true
+                    },
+                    "data": {
+                      "$ref": "#/components/schemas/MetodoPago"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "No tiene permiso para acceder a este método de pago"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "401": {
+            "description": "No autenticado"
+          }
+        }
+      },
+      "delete": {
+        "summary": "Eliminar un método de pago",
+        "tags": ["Métodos de Pago"],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/IdPath"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Método de pago eliminado correctamente",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": {
+                      "type": "boolean",
+                      "example": true
+                    },
+                    "mensaje": {
+                      "type": "string",
+                      "example": "Método de pago eliminado correctamente"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "401": {
+            "description": "No autenticado"
+          }
+        }
+      }
+    },
+    "/metodos-pago/{id}/predeterminado": {
+      "put": {
+        "summary": "Establecer un método de pago como predeterminado",
+        "tags": ["Métodos de Pago"],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/IdPath"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Método establecido como predeterminado",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": {
+                      "type": "boolean",
+                      "example": true
+                    },
+                    "mensaje": {
+                      "type": "string",
+                      "example": "Método de pago establecido como predeterminado"
+                    },
+                    "data": {
+                      "$ref": "#/components/schemas/MetodoPago"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "401": {
+            "description": "No autenticado"
+          }
+        }
+      }
+    },
+    "/usuarios": {
+      "post": {
+        "summary": "Crear un nuevo usuario",
+        "tags": ["Usuarios"],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UsuarioInput"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Usuario creado exitosamente",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Usuario"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          }
+        }
+      },
+      "get": {
+        "summary": "Listar usuarios con paginación y filtros",
+        "tags": ["Usuarios"],
+        "parameters": [
+          {
+            "name": "page",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "default": 1
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "default": 10
+            }
+          },
+          {
+            "name": "nombre",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            },
+            "description": "Filtrar por nombre (búsqueda parcial)"
+          },
+          {
+            "name": "tipo",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "enum": ["VENDEDOR", "COMPRADOR"]
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Lista paginada de usuarios",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PaginadoUsuarios"
+                }
+              }
+            }
+          },
+          "204": {
+            "description": "No hay usuarios que coincidan con los filtros"
+          }
+        }
+      }
+    },
+    "/usuarios/{id}": {
+      "get": {
+        "summary": "Obtener un usuario por ID",
+        "tags": ["Usuarios"],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/IdPath"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Usuario encontrado",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Usuario"
+                }
+              }
+            }
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          }
+        }
+      },
+      "delete": {
+        "summary": "Eliminar un usuario",
+        "tags": ["Usuarios"],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/IdPath"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Usuario eliminado"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          }
+        }
+      }
+    },
+    "/usuarios/{id}/pedidos": {
+      "get": {
+        "summary": "Listar pedidos de un usuario",
+        "tags": ["Usuarios", "Pedidos"],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/IdPath"
+          },
+          {
+            "name": "page",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "default": 1
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "default": 10
+            }
+          },
+          {
+            "name": "estado",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "enum": ["PENDIENTE", "CONFIRMADO", "EN_PREPARACION", "ENVIADO", "ENTREGADO", "CANCELADO"]
+            }
+          },
+          {
+            "name": "orden",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "enum": ["fecha-asc", "fecha-desc"]
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Lista de pedidos del usuario",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PaginadoPedidos"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/usuarios/{usuarioId}/pedidos/{pedidoId}": {
+      "get": {
+        "summary": "Obtener un pedido específico de un usuario",
+        "tags": ["Usuarios", "Pedidos"],
+        "parameters": [
+          {
+            "name": "usuarioId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "pedidoId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Pedido encontrado",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Pedido"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "No tienes permiso para ver este pedido"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          }
+        }
+      }
+    },
+    "/usuarios/{id}/notificaciones": {
+      "get": {
+        "summary": "Listar todas las notificaciones de un usuario",
+        "tags": ["Usuarios", "Notificaciones"],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/IdPath"
+          },
+          {
+            "name": "page",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "default": 1
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "default": 10
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Lista de notificaciones",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PaginadoNotificaciones"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/usuarios/{id}/notificaciones/no-leidas": {
+      "get": {
+        "summary": "Listar notificaciones no leídas de un usuario",
+        "tags": ["Usuarios", "Notificaciones"],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/IdPath"
+          },
+          {
+            "name": "page",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "default": 1
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "default": 10
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Lista de notificaciones no leídas",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PaginadoNotificaciones"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/usuarios/{id}/notificaciones/leidas": {
+      "get": {
+        "summary": "Listar notificaciones leídas de un usuario",
+        "tags": ["Usuarios", "Notificaciones"],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/IdPath"
+          },
+          {
+            "name": "page",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "default": 1
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "default": 10
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Lista de notificaciones leídas",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PaginadoNotificaciones"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/usuarios/{usuarioId}/notificaciones/{notificacionId}": {
+      "get": {
+        "summary": "Obtener una notificación específica de un usuario",
+        "tags": ["Usuarios", "Notificaciones"],
+        "parameters": [
+          {
+            "name": "usuarioId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "notificacionId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Notificación encontrada",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Notificacion"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "No tienes permiso para ver esta notificación"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          }
+        }
+      }
+    },
+    "/productos": {
+      "post": {
+        "summary": "Crear un nuevo producto",
+        "tags": ["Productos"],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ProductoInput"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Producto creado",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Producto"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          }
+        }
+      },
+      "get": {
+        "summary": "Listar productos con filtros combinables y ordenamiento múltiple",
+        "tags": ["Productos"],
+        "parameters": [
+          {
+            "name": "page",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "default": 1
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "default": 10
+            }
+          },
+          {
+            "name": "termino",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            },
+            "description": "Búsqueda general en título, descripción o categorías (OR)"
+          },
+          {
+            "name": "titulo",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            },
+            "description": "Filtro específico por título (AND)"
+          },
+          {
+            "name": "descripcion",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            },
+            "description": "Filtro específico por descripción (AND)"
+          },
+          {
+            "name": "categoria",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            },
+            "description": "Filtro específico por categoría (AND)"
+          },
+          {
+            "name": "minPrecio",
+            "in": "query",
+            "schema": {
+              "type": "number"
+            },
+            "description": "Precio mínimo"
+          },
+          {
+            "name": "maxPrecio",
+            "in": "query",
+            "schema": {
+              "type": "number"
+            },
+            "description": "Precio máximo"
+          },
+          {
+            "name": "soloConStock",
+            "in": "query",
+            "schema": {
+              "type": "boolean"
+            },
+            "description": "Filtrar solo productos con stock disponible (stock > 0)"
+          },
+          {
+            "name": "ordenPrimario",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "enum": ["precio-asc", "precio-desc", "mas-vendido", "nombre-asc", "nombre-desc", "stock-desc"]
+            },
+            "description": "Orden primario: por precio, más vendidos, nombre alfabético o stock"
+          },
+          {
+            "name": "ordenSecundario",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "enum": ["nombre-asc", "nombre-desc", "precio-asc", "precio-desc"]
+            },
+            "description": "Orden secundario (se aplica después del orden primario)"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Lista paginada de productos",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PaginadoProductos"
+                }
+              }
+            }
+          },
+          "204": {
+            "description": "No hay productos que coincidan con los filtros"
+          }
+        }
+      }
+    },
+    "/productos/{id}": {
+      "get": {
+        "summary": "Obtener un producto por ID",
+        "tags": ["Productos"],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/IdPath"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Producto encontrado",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Producto"
+                }
+              }
+            }
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          }
+        }
+      },
+      "delete": {
+        "summary": "Eliminar un producto (soft delete)",
+        "tags": ["Productos"],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/IdPath"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Producto eliminado"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          }
+        }
+      }
+    },
+    "/productos/vendedor/{vendedorId}": {
+      "get": {
+        "summary": "Listar productos de un vendedor específico",
+        "tags": ["Productos"],
+        "parameters": [
+          {
+            "name": "vendedorId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Lista de productos del vendedor",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/Producto"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/pedidos": {
+      "post": {
+        "summary": "Crear un nuevo pedido",
+        "tags": ["Pedidos"],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PedidoInput"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Pedido creado exitosamente",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Pedido"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          }
+        }
+      },
+      "get": {
+        "summary": "Listar todos los pedidos con filtros",
+        "tags": ["Pedidos"],
+        "parameters": [
+          {
+            "name": "page",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "default": 1
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "default": 10
+            }
+          },
+          {
+            "name": "estado",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "enum": ["PENDIENTE", "CONFIRMADO", "EN_PREPARACION", "ENVIADO", "ENTREGADO", "CANCELADO"]
+            }
+          },
+          {
+            "name": "compradorId",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            },
+            "description": "Filtrar por ID del comprador"
+          },
+          {
+            "name": "orden",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "enum": ["fecha-asc", "fecha-desc"],
+              "default": "fecha-desc"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Lista paginada de pedidos",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PaginadoPedidos"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/pedidos/{id}": {
+      "get": {
+        "summary": "Obtener un pedido por ID",
+        "tags": ["Pedidos"],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/IdPath"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Pedido encontrado",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Pedido"
+                }
+              }
+            }
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          }
+        }
+      },
+      "patch": {
+        "summary": "Actualizar el estado de un pedido",
+        "tags": ["Pedidos"],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/IdPath"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "estado": {
+                    "type": "string",
+                    "enum": ["PENDIENTE", "CONFIRMADO", "EN_PREPARACION", "ENVIADO", "ENTREGADO", "CANCELADO"]
+                  },
+                  "usuario": {
+                    "type": "string",
+                    "description": "ID del usuario que realiza el cambio"
+                  },
+                  "motivo": {
+                    "type": "string"
+                  }
+                },
+                "required": ["estado", "usuario"]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Estado actualizado",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Pedido"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          }
+        }
+      }
+    },
+    "/notificaciones/{id}/leida": {
+      "patch": {
+        "summary": "Marcar una notificación como leída",
+        "tags": ["Notificaciones"],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/IdPath"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Notificación marcada como leída",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Notificacion"
+                }
+              }
+            }
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "parameters": {
+      "IdPath": {
+        "name": "id",
+        "in": "path",
+        "required": true,
+        "schema": {
+          "type": "string"
+        },
+        "description": "MongoDB ObjectId"
+      }
+    },
+    "responses": {
+      "NotFound": {
+        "description": "Recurso no encontrado",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Error"
+            }
+          }
+        }
+      },
+      "BadRequest": {
+        "description": "Solicitud inválida",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Error"
+            }
+          }
+        }
+      }
+    },
+    "schemas": {
+      "UsuarioInput": {
+        "type": "object",
+        "properties": {
+          "nombre": {
+            "type": "string",
+            "example": "Juan Pérez"
+          },
+          "tipo": {
+            "type": "string",
+            "enum": ["VENDEDOR", "COMPRADOR"],
+            "example": "COMPRADOR"
+          },
+          "email": {
+            "type": "string",
+            "format": "email",
+            "example": "juan@example.com"
+          }
+        },
+        "required": ["nombre", "tipo"]
+      },
+      "Usuario": {
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/UsuarioInput"
+          },
+          {
+            "type": "object",
+            "properties": {
+              "_id": {
+                "type": "string",
+                "example": "507f1f77bcf86cd799439011"
+              },
+              "createdAt": {
+                "type": "string",
+                "format": "date-time"
+              },
+              "updatedAt": {
+                "type": "string",
+                "format": "date-time"
+              }
+            }
+          }
+        ]
+      },
+      "ProductoInput": {
+        "type": "object",
+        "properties": {
+          "vendedor": {
+            "type": "string",
+            "example": "507f1f77bcf86cd799439011"
+          },
+          "titulo": {
+            "type": "string",
+            "example": "Camisa deportiva"
+          },
+          "descripcion": {
+            "type": "string",
+            "example": "Camisa de algodón azul para deporte"
+          },
+          "categorias": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "example": ["deportiva", "ropa", "casual"]
+          },
+          "precio": {
+            "type": "number",
+            "example": 299.99
+          },
+          "moneda": {
+            "type": "string",
+            "enum": ["ARS", "USD"],
+            "example": "ARS"
+          },
+          "stock": {
+            "type": "integer",
+            "example": 50
+          },
+          "fotos": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "example": ["https://example.com/foto1.jpg"]
+          }
+        },
+        "required": ["vendedor", "titulo", "precio", "moneda", "stock"]
+      },
+      "Producto": {
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/ProductoInput"
+          },
+          {
+            "type": "object",
+            "properties": {
+              "_id": {
+                "type": "string"
+              },
+              "cantidadVendida": {
+                "type": "integer",
+                "example": 15
+              },
+              "activo": {
+                "type": "boolean",
+                "example": true
+              },
+              "createdAt": {
+                "type": "string",
+                "format": "date-time"
+              },
+              "updatedAt": {
+                "type": "string",
+                "format": "date-time"
+              }
+            }
+          }
+        ]
+      },
+      "ItemPedidoInput": {
+        "type": "object",
+        "properties": {
+          "productoId": {
+            "type": "string",
+            "example": "507f1f77bcf86cd799439011"
+          },
+          "cantidad": {
+            "type": "integer",
+            "example": 2
+          }
+        },
+        "required": ["productoId", "cantidad"]
+      },
+      "Direccion": {
+        "type": "object",
+        "properties": {
+          "calle": {
+            "type": "string",
+            "example": "Av. Corrientes"
+          },
+          "altura": {
+            "type": "string",
+            "example": "1234"
+          },
+          "ciudad": {
+            "type": "string",
+            "example": "Buenos Aires"
+          },
+          "provincia": {
+            "type": "string",
+            "example": "Buenos Aires"
+          },
+          "pais": {
+            "type": "string",
+            "example": "Argentina"
+          },
+          "codigoPostal": {
+            "type": "string",
+            "example": "C1043"
+          }
+        },
+        "required": ["calle", "altura", "ciudad", "provincia", "pais", "codigoPostal"]
+      },
+      "PedidoInput": {
+        "type": "object",
+        "properties": {
+          "comprador": {
+            "type": "string",
+            "example": "507f1f77bcf86cd799439011"
+          },
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ItemPedidoInput"
+            }
+          },
+          "direccionEntrega": {
+            "$ref": "#/components/schemas/Direccion"
+          }
+        },
+        "required": ["comprador", "items", "direccionEntrega"]
+      },
+      "ItemPedido": {
+        "type": "object",
+        "properties": {
+          "_id": {
+            "type": "string"
+          },
+          "producto": {
+            "$ref": "#/components/schemas/Producto"
+          },
+          "cantidad": {
+            "type": "integer"
+          },
+          "precioUnitario": {
+            "type": "number"
+          }
+        }
+      },
+      "Pedido": {
+        "type": "object",
+        "properties": {
+          "_id": {
+            "type": "string"
+          },
+          "comprador": {
+            "$ref": "#/components/schemas/Usuario"
+          },
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ItemPedido"
+            }
+          },
+          "total": {
+            "type": "number"
+          },
+          "moneda": {
+            "type": "string",
+            "enum": ["ARS", "USD"]
+          },
+          "direccionEntrega": {
+            "$ref": "#/components/schemas/Direccion"
+          },
+          "estado": {
+            "type": "string",
+            "enum": ["PENDIENTE", "CONFIRMADO", "EN_PREPARACION", "ENVIADO", "ENTREGADO", "CANCELADO"]
+          },
+          "historialEstados": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "fecha": {
+                  "type": "string",
+                  "format": "date-time"
+                },
+                "estado": {
+                  "type": "string"
+                },
+                "usuario": {
+                  "type": "string"
+                },
+                "motivo": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "updatedAt": {
+            "type": "string",
+            "format": "date-time"
+          }
+        }
+      },
+      "Notificacion": {
+        "type": "object",
+        "properties": {
+          "_id": {
+            "type": "string"
+          },
+          "usuarioDestino": {
+            "$ref": "#/components/schemas/Usuario"
+          },
+          "mensaje": {
+            "type": "string"
+          },
+          "leida": {
+            "type": "boolean"
+          },
+          "fechaAlta": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "fechaLeida": {
+            "type": "string",
+            "format": "date-time"
+          }
+        }
+      },
+      "PaginadoBase": {
+        "type": "object",
+        "properties": {
+          "pagina": {
+            "type": "integer",
+            "example": 1
+          },
+          "porPagina": {
+            "type": "integer",
+            "example": 10
+          },
+          "total": {
+            "type": "integer",
+            "example": 100
+          },
+          "totalPaginas": {
+            "type": "integer",
+            "example": 10
+          }
+        }
+      },
+      "PaginadoUsuarios": {
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/PaginadoBase"
+          },
+          {
+            "type": "object",
+            "properties": {
+              "data": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/components/schemas/Usuario"
+                }
+              }
+            }
+          }
+        ]
+      },
+      "PaginadoProductos": {
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/PaginadoBase"
+          },
+          {
+            "type": "object",
+            "properties": {
+              "data": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/components/schemas/Producto"
+                }
+              }
+            }
+          }
+        ]
+      },
+      "PaginadoPedidos": {
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/PaginadoBase"
+          },
+          {
+            "type": "object",
+            "properties": {
+              "data": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/components/schemas/Pedido"
+                }
+              }
+            }
+          }
+        ]
+      },
+      "PaginadoNotificaciones": {
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/PaginadoBase"
+          },
+          {
+            "type": "object",
+            "properties": {
+              "data": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/components/schemas/Notificacion"
+                }
+              }
+            }
+          }
+        ]
+      },
+      "Error": {
+        "type": "object",
+        "properties": {
+          "error": {
+            "type": "string"
+          },
+          "status": {
+            "type": "integer"
+          },
+          "name": {
+            "type": "string"
+          },
+          "details": {
+            "type": "array",
+            "items": {
+              "type": "object"
+            }
+          }
+        }
+      },
+      "MetodoPagoInput": {
+        "type": "object",
+        "properties": {
+          "tipo": {
+            "type": "string",
+            "enum": ["CREDITO", "DEBITO"],
+            "example": "CREDITO"
+          },
+          "marca": {
+            "type": "string",
+            "enum": ["Visa", "Mastercard", "American Express", "Discover", "Diners Club", "JCB", "Maestro", "UnionPay"],
+            "example": "Visa"
+          },
+          "numeroTarjeta": {
+            "type": "string",
+            "description": "Número completo de la tarjeta (13-19 dígitos)",
+            "example": "4532123456789012"
+          },
+          "titular": {
+            "type": "string",
+            "description": "Nombre del titular como aparece en la tarjeta",
+            "example": "JUAN PEREZ"
+          },
+          "vencimiento": {
+            "type": "string",
+            "pattern": "^\\d{2}/\\d{2}$",
+            "description": "Fecha de vencimiento en formato MM/YY",
+            "example": "12/25"
+          },
+          "cvv": {
+            "type": "string",
+            "pattern": "^\\d{3,4}$",
+            "description": "Código de seguridad (3 o 4 dígitos)",
+            "example": "123"
+          },
+          "predeterminado": {
+            "type": "boolean",
+            "description": "Si es el método de pago predeterminado",
+            "default": false
+          }
+        },
+        "required": ["tipo", "marca", "numeroTarjeta", "titular", "vencimiento", "cvv"]
+      },
+      "MetodoPago": {
+        "type": "object",
+        "description": "Método de pago con datos sensibles encriptados. Solo se devuelven últimos 4 dígitos del número de tarjeta.",
+        "properties": {
+          "id": {
+            "type": "string",
+            "example": "507f1f77bcf86cd799439011"
+          },
+          "tipo": {
+            "type": "string",
+            "enum": ["CREDITO", "DEBITO"],
+            "example": "CREDITO"
+          },
+          "marca": {
+            "type": "string",
+            "enum": ["Visa", "Mastercard", "American Express", "Discover", "Diners Club", "JCB", "Maestro", "UnionPay"],
+            "example": "Visa"
+          },
+          "ultimos4Digitos": {
+            "type": "string",
+            "description": "Últimos 4 dígitos de la tarjeta (no encriptados para mostrar en UI)",
+            "example": "9012"
+          },
+          "titular": {
+            "type": "string",
+            "example": "JUAN PEREZ"
+          },
+          "predeterminado": {
+            "type": "boolean",
+            "example": true
+          },
+          "estaVencida": {
+            "type": "boolean",
+            "description": "Indica si la tarjeta está vencida",
+            "example": false
+          }
+        }
+      }
+    },
+    "securitySchemes": {
+      "bearerAuth": {
+        "type": "http",
+        "scheme": "bearer",
+        "bearerFormat": "JWT",
+        "description": "Token JWT obtenido al iniciar sesión"
+      }
+    }
+  }
+}
